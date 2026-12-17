@@ -11,7 +11,7 @@ status: active
 
 各skillは、役割、能力、入力、出力、状態、判定基準、証跡、停止条件を媒体中立に定義する。登録時は`rules/skill-definition-template.md`を使用し、Ownerが登録・発動・競合判定・検証を管理する。
 
-現行のgrill、Planner、Implementer、Tester、Security Operator、Reviewer、Documenter、正本管理、履歴管理、Owner判断をskill候補として分類できるが、workerの責任、結果ファイルの正本性、Ownerの承認責任、履歴の読み取り専用性は変更しない。
+現行のgrill、Planner、Implementer、Tester、Security Operator、Reviewer、Documenter、正本管理、履歴管理、Owner判断をskill候補として分類できるが、workerの責任、結果ファイルの正本性、Ownerの承認責任、履歴の保全境界（退避済みタスク対応における最新の有効な`docs/`・`result/`の直接更新と、過去記録・legacy/backupの不変性）は変更しない。
 
 ## 登録・発動・停止
 

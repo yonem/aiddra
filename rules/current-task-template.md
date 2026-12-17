@@ -7,9 +7,9 @@ status: active
 
 ファイル側threadの初期登録だけでは`current-task.md`をtask入力として確定しない。要件定義開始が明示され、task-id、対象、対象外、完了条件、停止条件、実行環境が確定した後に作成・更新する。初期登録段階で必要な入力は未指定または空として扱い、会話・worker・project・識別子を推測しない。
 
-各スレッドの `threads/<thread-name>/result/current-task.md` は、次の形式を基本とする。これはPlanner接続用の特別な入力資料であり、通常のworker result本文自由化の対象外とする。
+各スレッドの `threads/<thread-name>/result/current-task.md` は、次の形式を基本とする。これはPlanner接続用の特別な入力資料であり、通常のworker result本文自由化の対象外とする。退避済みタスク対応では、履歴側の最新の有効な`result/current-task.md`を同じtask-idの既存資料として直接更新し、依頼元チャット、重複確認、環境分離確認の結果をTask Lifecycleへ記録する。元のスレッド名や実行コンテキストは由来として保持し、既存スレッドへの復元を前提としない。
 
-このファイルは、タスクの識別情報・Task Definition・Task Lifecycleの入力スキーマを正本として定義する。進行中タスクの共通台帳は次タスク以降`threads/<thread-name>/docs/task-progress.md`とし、実行環境との照合は `rules/workflow-consistency-check.md`、計画関連Owner回答の記録は `rules/plan-approval-required-info.md`、履歴と復旧の手順は `rules/thread-operation.md`に従う。
+このファイルは、タスクの識別情報・Task Definition・Task Lifecycleの入力スキーマを正本として定義する。進行中タスクの共通台帳は次タスク以降`threads/<thread-name>/docs/task-progress.md`とし、実行環境との照合は `rules/workflow-consistency-check.md`、計画関連Owner回答の記録は `rules/plan-approval-required-info.md`、履歴と退避済みタスク対応の手順は `rules/thread-operation.md`に従う。
 
 ```markdown
 # Current Task
@@ -87,7 +87,7 @@ workerは親Coordinatorコンテキストに属する実行単位として接続
 - Worker Registryの状態は`準備中`、`ready`、`接続済み`、`完了・close済み`、`失敗`、`中断`、`対象外`を区別する。不明・重複候補・確定前は再作成せずOwner確認へ停止する。
 - 新規作成した作業ブランチ名は、作成後に `current-task.md` と担当結果ファイルへ記録する
 - `Task Definition`はPlannerが計画を作成できる具体性で記載する
-- `Task Lifecycle`はタスクの開始、完了、退避、復旧を追跡するために記載する。履歴へ退避しない場合も、未実施理由を結果ファイルへ記録する
+- `Task Lifecycle`はタスクの開始、完了、退避、退避済みタスク対応を追跡するために記載する。退避済みタスク対応では、依頼元チャット、同じtask-idの重複確認、作業環境の分離確認、最新の有効な履歴資料の特定結果を記録する。履歴へ退避しない場合も、未実施理由を結果ファイルへ記録する
 - Worker RegistryはWorkflow CoordinatorがDelivery、Reviewer、例外workerの接続・再利用方針を承認済み計画と照合して更新する。Deliveryの論理責務行は同一実行単位IDを共有してよい。各worker実行単位は開始前に実行バックエンドの指定制約を確定して接続要求へ渡し、確定不能なら接続・作業を停止する。接続後の完了通知は接続・終了状態の証跡、担当resultは内容・判定・次工程入力の正本として分離する。接続同期差分は接続状態だけをRegistryとtask-logへ一度だけ同期し、担当resultを更新しない。task ID、担当責務、結果パス、内容フィンガープリント、承認範囲、親Coordinatorコンテキスト、実行ディレクトリの既知の不一致、結果資料の欠落または判定不能は`blocked`とし、訂正責任者、訂正対象、再照合資料、Owner再判断の要否を再開条件へ記録する。
 - Reviewerの実行単位IDはレビューAttempt単位で記録する。再接続後は現行AttemptのIDをWorker Registryと現行`review.md`へ記録し、過去AttemptのIDは履歴として保持する。過去AttemptとのID差分、またはID変更だけを理由に工程状態を不一致・未受入へ戻さない。
 - `current-task.md`は識別情報・対象・Task Lifecycleの正本とし、共通進捗は`task-progress.md`、承認済み計画は`result/plan.md`、Implementer結果は`result/changes.md`、Reviewer判定は`result/review.md`を正本とする。`history/index.md`は要約・候補の参照であり、これらのresultを代替しない

@@ -1,10 +1,10 @@
 # Worker定義
 
-このディレクトリは、各workerの役割、入力、出力、判定、停止条件、後工程を共通仕様として案内する。個別の責務は各worker定義を正本とし、用語の標準的な意味と取り違え防止は`rules/glossary.md`、入力ゲート・証跡・Owner判断は`rules/worker-evidence.md`、履歴・復元・task境界は`rules/thread-operation.md`を参照する。
+このディレクトリは、各workerの役割、入力、出力、判定、停止条件、後工程を共通仕様として案内する。個別の責務は各worker定義を正本とし、用語の標準的な意味と取り違え防止は`rules/glossary.md`、入力ゲート・証跡・Owner判断は`rules/worker-evidence.md`、履歴・退避済みタスク対応・task境界は`rules/thread-operation.md`を参照する。
 
 ## Worker一覧
 
-| worker | 定義 | 現行結果の保存先 |
+| worker | 定義 | 結果の保存先（通常時） |
 | --- | --- | --- |
 | Planner | `planner.md` | `threads/<thread-name>/result/plan.md` |
 | Implementer | `implementer.md` | `threads/<thread-name>/result/changes.md` |
@@ -17,7 +17,7 @@
 
 通常のworker result本文は、見出し、項目順、表形式、必須列、末尾配置を固定しない。各workerは、task-id、タスク名、元スレッド名、worker名、開始・完了日時、正本結果パス、判定、実施または確認内容、未確認事項、次工程を対応付けて記録する。Owner判断が発生した場合は、判断ID、回答、ステータス、工程影響、根拠、未回答時の停止・再開条件を記録する。
 
-`threads/<thread-name>/result/current-task.md`はPlanner接続用の特別な入力資料であり、`rules/current-task-template.md`の形式を維持する。`threads/<thread-name>/docs/health-check.md`は人間向けworker状態確認の正本で、worker resultの代替ではない。旧result、legacy、backup、history原本は、Owner指定なしに現行結果へ移行・統合・上書きしない。
+`threads/<thread-name>/result/current-task.md`はPlanner接続用の特別な入力資料であり、`rules/current-task-template.md`の形式を維持する。`threads/<thread-name>/docs/health-check.md`は人間向けworker状態確認の正本で、worker resultの代替ではない。旧result、legacy、backup、対象外履歴は、Owner指定なしに現行結果へ移行・統合・上書きしない。退避済みタスク対応では、上表の`threads/<thread-name>/...`パスを履歴側の最新の有効な`docs/`・`result/`配下の対応ファイルへ読み替え、確認・報告・承認は依頼元チャットで行う。
 
 ## 接続順序
 

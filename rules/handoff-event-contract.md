@@ -13,7 +13,7 @@ status: active
 
 ## 台帳と記録責任
 
-現行taskの通常経路の正本は`threads/<thread-name>/result/handoff-events.md`とする。完了したworker実行単位は結果資料を確定し、Workflow Coordinatorは証跡照合後にイベントを台帳へ記録・処理する。復旧監査の起動機構はこの台帳を読み取るだけで、通常経路の台帳を兼用しない。
+現行taskの通常経路の正本は`threads/<thread-name>/result/handoff-events.md`とし、退避済みタスク対応では履歴側の最新の有効な`result/handoff-events.md`へ読み替える。完了したworker実行単位は結果資料を確定し、Workflow Coordinatorは証跡照合後にイベントを台帳へ記録・処理する。復旧監査の起動機構はこの台帳を読み取るだけで、通常経路の台帳を兼用しない。
 
 ## 必須項目
 
@@ -40,7 +40,7 @@ status: active
 - Workflow Coordinatorは、既存eventと接続・終了証跡、担当result、Registry、task-logから追加項目を一意に確認できる場合だけ、既存eventへ追記して補完する。追記は既存の事実を変更せず、補完根拠を同じeventへ記録する。
 - 必須項目を一意に確認できない場合は、eventを推測で分類せず`blocked`とする。訂正責任者、訂正対象、再照合資料、Owner再判断の要否を記録し、当該eventだけを停止する。
 - 形式不足だけで、接続同期差分として継続可能な別eventまたは次工程候補を一律に停止してはならない。各eventを独立に照合し、必要な工程境界だけを`blocked`にする。
-- 履歴原本は変更しない。既存eventの補完は現行taskの台帳に限り、台帳全体を新形式へ作り直さない。
+- 履歴資料は、退避済みタスク対応で同じtask-idの最新の有効な`result/`配下の台帳を直接更新する場合を除き、変更しない。既存eventの補完は対象taskの台帳に限り、台帳全体を新形式へ作り直さない。過去のevent記録は書き換えず、今回分を追記する。
 
 ## 状態遷移と確定点
 

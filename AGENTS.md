@@ -15,7 +15,7 @@
 - コミットは1目的にまとめ、コミットメッセージ規約に従う
 - workerの役割、作業領域、入出力は `worker-definitions/` の定義に従う
 - worker役割は常設エージェントを意味しない。標準は同一task内で再利用または継続接続するDelivery実行単位1件（Planner・Implementer・Documenter）と独立Reviewer実行単位1件だけとし、同時に稼働する実行単位は1件までとする。Tester・Security OperatorはOwner承認済み例外だけである。担当resultとtask-logの照合後は完了済み実行単位を選択バックエンドの終了状態へ遷移する。既存実行単位の再開または親Coordinatorへの結果返却が明示的に不可能でも、Ownerの個別承認なしに代替実行単位を自動作成せず、接続不能時はOwner本体が継続または停止理由を記録する。現行実行単位一覧は履歴として保持し、削除操作を前提にしない。バックエンド固有の操作は選択されたアダプター、共通の責務と停止条件は `rules/automation-operation.md` に従う
-- worker間の正式な引き継ぎは会話ではなく、対象スレッドの `threads/<thread-name>/result/` の結果ファイルで行う
+- worker間の正式な引き継ぎは会話ではなく、対象スレッドの `threads/<thread-name>/result/` の結果ファイルで行う。退避済みタスクへの対応では、依頼を受けたチャットを確認・報告・承認の場とし、作業資料は`history/<task-id>/`内の最新の有効な`docs/`・`result/`を直接更新する。既存の作業スレッドへの復元を前提としない。詳細は `rules/thread-operation.md` に従う
 - 各workerは完了時に親タスクへ判定、結果ファイル、未確認事項、次のworkerを報告し、親タスクは確認後に次工程へ接続する
 - 各workerの完了報告の項目順・Owner判断の配置は `rules/worker-report-template.md` に従う
 - Owner判断の意味、OJ採番、本文表示、IDなし・不明・重複・対象外回答の扱いは `rules/worker-evidence.md` に従う。計画必須情報とOJ回答プロンプトは同ルールのOwner回答コードブロックゲートに従い、必ず別々のコードブロックへ記載する。OJ回答プロンプトにはID・要約・既定値`=yes`だけを記載し、自己判断で省略・併記・分割しない
@@ -52,7 +52,7 @@
 - `development-improvement.md`: Documenterが全スレッド共通の開発サイクル改善を一覧で積み上げる永続記録
 - `worker-definitions/`: workerごとの役割、作業領域、入出力、完了条件
 - `threads/<thread-name>/result/`: workerが同じスレッドの後続工程へ渡す現行タスクの結果ファイル。worker別のサブフォルダは作成せず、Owner承認済みの退避時は`history/<task-id>/`へ先に保存する
-- `history/<task-id>/`: Owner承認済みの退避時点で保存するタスク・worker結果の読み取り専用スナップショット
+- `history/<task-id>/`: Owner承認済みの退避時点で保存するタスク・worker結果。退避済みタスクへの対応では、最新の有効な`docs/`・`result/`を同じtask-idの既存資料として直接更新する。過去の承認・検証・判断記録、manifestの退避時点の事実、legacy/backup、対象外履歴は書き換えない
 - `rules/`: コミット規約やworkerタスク設定などの恒久的な開発ルール
 - `rules/current-task-template.md`: 各スレッドの`current-task.md`に記載する識別情報とタスク定義のテンプレート
 - `rules/worker-report-template.md`: 各workerの完了報告と結果ファイルの共通テンプレート
@@ -86,11 +86,11 @@ Delivery（Documenter）
 ※ Tester / Security Operatorは、承認済み計画とOwner例外承認がある場合だけ、前工程close後に接続する。
 ```
 
-- worker固有の現行結果ファイル、Documenterの`task-log.md`、動作確認記録のパスは `worker-definitions/` と `rules/thread-operation.md` に従う。履歴退避後の更新境界も同ルールに従う
+- worker固有の現行結果ファイル、Documenterの`task-log.md`、動作確認記録のパスは `worker-definitions/` と `rules/thread-operation.md` に従う。通常は`threads/<thread-name>/...`とし、退避済みタスク対応では履歴側の最新の有効な`docs/`・`result/`配下の対応ファイルへ読み替える。履歴退避後の更新境界も同ルールに従う
 - ルートの `development-improvement.md` は汎用的な改善項目だけを追記・更新し、タスク固有の詳細を混在させない
 - 1つのスレッドでは1タスクだけを扱い、対象スレッドとタスクは `current-task.md` で識別する
 - `current-task.md` の6項目、Task Definition、Task Lifecycleは `rules/current-task-template.md` に従う
-- project/thread/taskの1対1対応、1 active制約、履歴退避・復旧、新規タスク境界は `rules/thread-operation.md` に従う
+- project/thread/taskの1対1対応、1 active制約、履歴退避・退避済みタスク対応、新規タスク境界は `rules/thread-operation.md` に従う
 - worker接続前と作業開始前の整合性確認は `rules/workflow-consistency-check.md` に従う
 - タスク初期化、要件定義中のissue-memo更新、Planner・後続worker接続前の実施証跡は `rules/task-initialization-and-requirement-gate.md` に従う。理解確認だけでは接続条件を満たさない
 - ルール追加・更新後は、`rules/rule-refresh.md`に従い、指示を待たず次の回答・操作前に更新後の正本を再読込する。再読込と影響確認が未完了なら処理を停止する

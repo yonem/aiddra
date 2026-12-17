@@ -33,7 +33,7 @@ scope: all-workers
 
 要件定義中の会話は、会話履歴だけを正本としない。Owner回答、worker報告、停止・再開、履歴操作、ルール変更、次工程判断が発生した直後に、`issue-memo.md`、`owner-judge.md`、`task-log.md`、`operation-check.md`のうち該当する資料を更新し、更新成功を確認する。更新が完了するまで次の質問、接続、完了、履歴操作へ進まない。会話が中断・消失しても、最新の正本資料だけで現状、判断、次工程、停止理由を復元できる状態を維持する。
 
-1. 現行taskの`docs/`・`result/`を初期化する前に、history、manifest、`history/index.md`、退避内容を照合する。同じtask-idの再開前スナップショットがある場合は、`rules/history-initialization.md`の追記スナップショットを作成・照合する。hisi更新とdocs/result初期化を同一処理として扱わない。
+1. 現行taskの`docs/`・`result/`を初期化する前に、history、manifest、`history/index.md`、退避内容を照合する。同じtask-idの履歴が既にある場合は上書きせず停止する。退避済みタスク対応では、現行領域へ複製・復元せず、履歴側の最新の有効な`docs/`・`result/`を直接更新し、追加スナップショットを作成しない。hisi更新とdocs/result初期化を同一処理として扱わない。
 2. 照合成功後かつOwnerが削除対象を明示承認した場合だけ、現行taskの`docs/`・`result/`内の対象ファイルを削除する。ディレクトリは残してよい。承認がない場合は削除せず停止する。
 3. 新taskの`result/current-task.md`を最初に作成し、Planner入力の正本とする。
 4. task-id確定後、`rules/history-initialization.md`に従いhisiのサマリー・詳細・統合判定用パートへ同じtask-idを登録し、サマリー・詳細の状態を`対応中`として3表の一致・昇順を照合する。
@@ -78,10 +78,10 @@ Ownerがタスクの作業完了を判断した場合、次タスクの開始を
 
 1. `current-task.md`へ完了日時と最終状態を記録する。後続改善候補はOwner管理IRまたは新規im候補へ分離する。
 2. 現行`docs/`と`result/`の一覧、task-id、実行コンテキストID、thread、状態、Owner判断、未確認事項、次工程を照合する。
-3. `history/<task-id>/`が存在しないことを確認し、現行`docs/`と`result/`をコピーしてmanifestを作成する。同一task-idの履歴が存在する場合は上書きせず停止する。
+3. `history/<task-id>/`が存在しないことを確認し、現行`docs/`と`result/`をコピーしてmanifestを作成する。同一task-idの履歴が存在する場合は上書きせず停止する。退避済みタスク対応で直接更新した資料については、再度の複製や追加スナップショットを作らず、同じtask-idの既存記録で状態・最終更新等の整合性情報を同期する。
 4. 退避先、manifest、`history/index.md`、退避ファイルの内容と件数を相互照合する。部分成功、不一致、欠落、読取不能の場合は現行領域を初期化しない。
 5. 照合成功とOwner承認後、現行`docs/`と`result/`の旧task資料を削除する。削除直後に履歴の全IRから対応済みIRだけを除外し、未完了IRがある場合は未完了全件を新規の`docs/improvement-reminders.md`へ継承する。未完了IRが0件の場合は同ファイルを作成しない。
 6. 初期化直後に作成できるのは未完了IRの継承資料だけとし、旧task-id・旧OJ・旧進捗・旧worker結果、新taskのtask-id・OJ・current-task・issue-memo・task-progressを推測・作成しない。次タスク開始時はこのIR資料を入力として新task資料を初期化する。
-7. 引継ぎの正本は履歴manifest・履歴スナップショットおよび初期化直後の`docs/improvement-reminders.md`とし、全IR集合、対応済みIRの除外、未完了IRのサマリー・詳細一致を照合する。操作前後の一覧、退避先、manifest、照合結果、初期化結果、IR継承結果を記録する。
+7. 引継ぎの正本は履歴manifest・履歴側の最新の有効な`docs/`・`result/`および初期化直後の`docs/improvement-reminders.md`とし、全IR集合、対応済みIRの除外、未完了IRのサマリー・詳細一致を照合する。操作前後の一覧、退避先、manifest、照合結果、初期化結果、IR継承結果を記録する。
 
-完了判断後に現行`docs/`または`result/`が残っている、完了日時が空欄、履歴manifestがない、または履歴とindexの照合が未完了の場合は、タスクを完全なクローズと扱わず、次タスク接続・worker接続・履歴消費を停止する。
+完了判断後に現行`docs/`または`result/`が残っている、完了日時が空欄、履歴manifestがない、または履歴とindexの照合が未完了の場合は、タスクを完全なクローズと扱わず、次タスク接続・worker接続・履歴操作を停止する。

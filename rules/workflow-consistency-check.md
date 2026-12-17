@@ -9,7 +9,7 @@ status: active
 
 ## TASK-034 第4段階の横断照合境界（CHG-034-01）
 
-IR-005の横断照合では、`current-task.md`、`docs/task-progress.md`、現行`result/`、Owner判断、作業ブランチ、project/thread/task境界、次工程、Worker Registryを入力とする。各項目を「一致」「不一致」「未確認」「対象外」に分類する。必須境界の不一致、既知の不一致・重複、結果資料欠落、承認不足は接続・更新・次工程を停止するが、API観測値の取得不能だけは代替証跡に矛盾がない限り`未確認`として継続する。照合結果は担当`result/changes.md`へ記録し、履歴原本・外部サービス・秘密情報を入力へ追加しない。
+IR-005の横断照合では、`current-task.md`、`docs/task-progress.md`、現行`result/`、Owner判断、作業ブランチ、project/thread/task境界、次工程、Worker Registryを入力とする。各項目を「一致」「不一致」「未確認」「対象外」に分類する。必須境界の不一致、既知の不一致・重複、結果資料欠落、承認不足は接続・更新・次工程を停止するが、API観測値の取得不能だけは代替証跡に矛盾がない限り`未確認`として継続する。照合結果は担当`result/changes.md`（退避済みタスク対応では履歴側の最新の有効な`result/changes.md`）へ記録し、対象外履歴・外部サービス・秘密情報を入力へ追加しない。
 
 ## TASK-034 第4段階の影響分析境界（CHG-034-02）
 
@@ -36,7 +36,7 @@ worker接続前および作業開始前に、`current-task.md`、`docs/task-prog
 | `result/handoff-events.md` | 工程遷移の排他制御、claim、処理証跡 | Workflow Coordinator | 完了通知だけでは処理せず、担当resultの判定と入力ゲートを確認してからclaimする |
 | `docs/owner-judge.md` | Owner判断、OJ-ID、回答 | Owner／関連worker | Owner判断のみ。進捗を複製しない |
 | `docs/health-check.md` | workerの照合結果 | OwnerまたはPlanner | 明示トリガー時のみ。Registryを代替しない |
-| `history/index.md`・manifest | 履歴台帳メタデータ | Owner | 履歴操作時のみ。history原本は読み取り専用 |
+| `history/index.md`・manifest | 履歴台帳メタデータ、現在状態・最終更新等の整合性情報 | Owner | 履歴操作時のみ。manifestの退避時点の事実、過去の承認・検証・判断記録、legacy/backupは不変。退避済みタスク対応では最新の有効な`docs/`・`result/`を直接更新する |
 
 Registryは期待値、一覧・個別読取・Owner確認はそれぞれ独立した確認値として扱い、相互に代替しない。
 
@@ -69,7 +69,7 @@ Registryは期待値、一覧・個別読取・Owner確認はそれぞれ独立�
 停止理由・影響・再開条件:
 ```
 
-履歴原本、legacy、backup、外部サービスは、Owner承認と計画に明示されない限り変更対象へ含めない。task-id、project/thread、Worker Registry、IMP-ID、draftsなど本プロジェクト固有の値を共通仕様の必須条件へ昇格させない。
+対象外履歴、legacy、backup、外部サービスは、Owner承認と計画に明示されない限り変更対象へ含めない。退避済みタスク対応で直接更新できるのは、同じtask-idの最新の有効な`docs/`・`result/`と整合性情報に限る。task-id、project/thread、Worker Registry、IMP-ID、draftsなど本プロジェクト固有の値を共通仕様の必須条件へ昇格させない。
 
 ## 確認対象
 
@@ -78,6 +78,8 @@ threads/<thread-name>/result/current-task.md
 threads/<thread-name>/docs/task-progress.md
 threads/<thread-name>/result/*.md
 worker自身の実行コンテキスト所属・実行環境
+
+退避済みタスク対応では、上記の`threads/<thread-name>/...`を履歴側の最新の有効な`docs/`・`result/`配下の対応ファイルへ読み替える。元のスレッド名は資料の由来として照合するが、既存の作業スレッドへの復元や再利用を必須条件にしない。
 ```
 
 用語を判定条件、状態、役割、資料名として扱う場合は、`rules/glossary.md`の登録語・標準的な意味・取り違え防止の意味を照合する。未登録語、同音異義語、造語、略語、意味衝突、デフォルト解釈不能が残る場合は、整合性確認を完了扱いにせずOwnerへ確認を求める。
@@ -103,26 +105,26 @@ handoff event台帳の照合では、新規taskが`rules/handoff-event-contract.
 | 確認項目 | 確認内容 |
 | --- | --- |
 | 必須項目 | `current-task.md`に6項目がすべて記載されている |
-| スレッド名 | 記載されたスレッド名と保存先の`<thread-name>`が一致する |
+| スレッド名 | 通常時は記載されたスレッド名と保存先の`<thread-name>`が一致する。退避済みタスク対応では、元のスレッド名を由来として確認し、対象はtask-idと履歴パスで特定する |
 | 実行コンテキストID | バックエンドが提供する場合は値が記載され、対象taskの実行境界を示している。提供しない場合は`該当なし`と境界証跡がある |
 | 対象リポジトリ | 絶対パスで記載され、対象として参照可能である |
 | 実行ディレクトリ | 値が記載され、workerがアクセス可能である。対象リポジトリと異なっていてよい |
 | ベースブランチ | 値が記載されている |
 | 作業ブランチ | ブランチ名、または`記述ルールに従い新規作成`が記載されている |
-| Task Lifecycle | 履歴退避・復旧・再検証を扱う場合、開始日時、task-id、退避元project/thread、状態が記載されている。新規運用ではhistory-key/run-idを使用しない |
+| Task Lifecycle | 履歴退避・退避済みタスク対応・再検証を扱う場合、開始日時、task-id、退避元project/thread、状態、依頼元チャット、重複確認・環境分離確認の結果が記載されている。新規運用ではhistory-key/run-idを使用しない |
 | 共通台帳 | 次タスク以降、`docs/task-progress.md`が存在し、current-task、result、historyとの役割境界を示している |
-| 結果ファイル | Planner以外は前工程と担当workerの固定ファイルが対象スレッドの`result/`配下にある。Plannerの`plan.md`は未作成でも工程上正常とする |
+| 結果ファイル | Planner以外は前工程と担当workerの固定ファイルが対象スレッドの`result/`配下にある。退避済みタスク対応では履歴側の最新の有効な`result/`配下にある。Plannerの`plan.md`は未作成でも工程上正常とする |
 
 ## worker・Ownerが確認する項目
 
 ファイルだけでは確認できない次の項目は、worker自身とOwnerが確認する。
 
 - workerの実行コンテキストIDまたは代替境界証跡が`current-task.md`と一致している
-- workerが選択したバックエンドの対象スレッド専用実行コンテキストに所属している
+- workerが選択したバックエンドの対象タスク専用実行コンテキストに所属している。退避済みタスク対応では、依頼元チャットとは別に分離した実行コンテキスト／作業環境であることを確認する
 - workerが対象リポジトリを参照できる
 - workerの実行ディレクトリが記載値と一致している
 - 作業ブランチの実体が記載値と一致している
-- 履歴を扱う場合、通常の履歴は`history/<task-id>/manifest.md`のtask-id、元project/thread、対象リポジトリ、状態と一致している。`history/task-legacy-history-backup/`を扱う場合はbackup manifest、旧配置対応、候補・復旧対象外の記載を確認し、旧値を新規task-idへ遡及利用しない
+- 履歴を扱う場合、通常の履歴は`history/<task-id>/manifest.md`のtask-id、元project/thread、対象リポジトリ、状態と一致している。退避済みタスク対応の開始前には、`history/index.md`、対象の履歴資料、既存の作業スレッドの`current-task.md`、利用中の実行環境で確認できる稼働状態を照合し、同じtask-idが進行中・確認不能、または作業環境が競合・分離不能な場合は履歴側だけを保留する。進行中の別タスクのスレッド、資料、ブランチ、チェックアウト、進捗状態を変更しない。`history/task-legacy-history-backup/`を扱う場合はbackup manifest、旧配置対応、候補・退避済みタスク対応の対象外である記載を確認し、旧値を新規task-idへ遡及利用しない
 
 ## 適用ルール確認ゲート
 

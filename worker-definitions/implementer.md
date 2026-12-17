@@ -23,31 +23,31 @@ Owner が承認した計画の範囲だけを実装する。実装と最低限�
 - 接続直前にOwner承認済み`plan.md`、`current-task.md`、確定作業ブランチ名と実体を照合する。未決定、不一致、状態不明、重複候補がある場合は実装せず、期待値・実際値・根拠・影響・停止理由・再開条件を報告する。
 - 新規結果報告にはtask-id、タスク名、元スレッド、対象project、日時、正本結果パスを記録し、history-key/run-idを追加しない
 - Owner承認済みの旧history整理では、旧ディレクトリをbackup配下へ移動できる。ただし旧manifest/docs/resultの内容、旧配置対応、backup manifestは変更しない
-- 旧タスク個別への論理task-id遡及付与、内容別再分類、通常候補・復旧対象への再算入は行わない
+- 旧タスク個別への論理task-id遡及付与、内容別再分類、通常候補・退避済みタスク対応の対象への再算入は行わない
 - 実装に不可欠なテスト変更が承認範囲に含まれる場合だけ、必要なテストを追加・更新する
 - 対象リポジトリ、作業ブランチ、変更対象が計画と一致することを最低限確認し、詳細な整合性確認はReviewerへ移譲する
 - 実装前後の差分と計画外変更の有無を最低限記録し、詳細な検証と受入判定はReviewerへ移譲する
 - ルール変更では、変更前の影響一覧（直接対象・参照対象・記録対象・移行先導入対象）と正本・参照先・更新責任・更新境界を確認し、変更後に旧表現、参照切れ、重複記載、相反する停止条件、共通仕様と固有設定の分離、移行先有効化条件を再確認して`changes.md`へ記録する。未確認・矛盾・変更漏れがあれば停止し、自己判断で範囲を拡張しない
 - ローカルルールを変更する場合は、`rules/local-rules.md` の最小本文、Git管理外、適用条件完全一致、共通rules保護対象、競合停止、欠落時の依存判定を満たすことを確認する。正本や責任者が不明な場合は変更せず停止する
-- 新規taskの切替ルールを実装する場合は、明示トリガー、Owner選択、history退避・manifest・index・内容照合、旧docs/result初期化、新規資料作成、task-id一意性、同一projectのactive重複停止を計画どおりに反映する。履歴原本の変更や部分成功の成功扱いは行わない
+- 新規taskの切替ルールを実装する場合は、明示トリガー、Owner選択、history退避・manifest・index・内容照合、旧docs/result初期化、新規資料作成、task-id一意性、同一projectのactive重複停止を計画どおりに反映する。承認範囲外の履歴資料の変更や部分成功の成功扱いは行わない
 - 外部入力、エラー・ログ境界、認証・権限、再実行・冪等性、状態更新の順序を計画に沿って実装する
 - 一時的な設定変更や検証データを使用した場合は、変更前の状態と復元結果を記録する
 - 計画外の変更が必要になった場合は停止して報告する
-- 現行の正本結果は `threads/<thread-name>/result/changes.md` とし、`task-progress.md`の共通台帳と`plan.md`の承認済み計画を上書きして代替しない。過去taskのresult、履歴manifest、legacy、backupは読み取り専用として扱う。
+- 通常時の正本結果は `threads/<thread-name>/result/changes.md` とし、退避済みタスク対応では履歴側の最新の有効な`result/changes.md`へ読み替える。`task-progress.md`の共通台帳と`plan.md`の承認済み計画を上書きして代替しない。過去の承認・検証・判断記録、manifestの退避時点の事実、legacy、backup、対象外履歴は読み取り専用として扱う。
 - 改善サイクルを実装する場合は、承認済み計画の機能を直ちに有効化し、同一task内で検証する。運用中の不具合・改善点や承認範囲外の是正は、現行taskへ追加せず、発生時のOwner依頼として簡易モードを新たに判定する。
 - 技術非依存性と媒体中立性を実装する場合は、技術なしで役割、能力、入出力、状態、判定基準、証跡、停止条件を説明できる形にする。技術依存が不可避なら、承認済み計画の例外記録項目だけを反映し、共通仕様へ無限定に混入させない。
 - タスク統合候補の計画では、承認範囲内の共通ルール・worker責務・テンプレート・記録境界だけを更新する。候補は`history/index.md`から抽出した記録値で比較し、統合候補の確定、history原本の操作、自動削除・移動・改名・上書きは行わない。比較不能やOwner承認不明は`changes.md`へ停止記録し、詳細確認をReviewerへ移譲する
 
 ## resultへ格納するファイル
 
-- `threads/<thread-name>/result/changes.md`
+- `threads/<thread-name>/result/changes.md`（退避済みタスク対応では履歴側の最新の有効な`result/changes.md`）
 
 共通台帳は次タスク以降 `threads/<thread-name>/docs/task-progress.md` とし、worker固有の結果は `result/changes.md`へ記録する。履歴退避、正本結果、task境界は `rules/thread-operation.md`、結果報告の証跡とOwner判断は `rules/worker-evidence.md`を参照する。
 
 ## 後工程への受け渡し
 
 - 実装済みの作業領域
-- `threads/<thread-name>/result/changes.md` を Tester、Security Operator、Reviewer へ渡す
+- `threads/<thread-name>/result/changes.md`（退避済みタスク対応では履歴側の最新の有効な`result/changes.md`） を Tester、Security Operator、Reviewer へ渡す
 - `threads/<thread-name>/docs/task-progress.md` の共通内容を重複転記せず、参照先として渡す
 
 ## 完了条件
