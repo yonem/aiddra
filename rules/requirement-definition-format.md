@@ -15,7 +15,7 @@ IM・要件定義はOwnerと人間の直接対話だけで行う。Workflow Coor
 
 - 一問一答の各回は必須の人間判断工程であり、判断最適化、質問集約、回答推定、回数削減、非停止判断への自動分離の対象外とする。
 - Ownerは人間の回答をそのまま確認して記録し、未回答の観点を推測で補完しない。人間が次の質問へ進めることを明示するまで、次の観点へ移らない。
-- Planner、Implementer、Reviewer、DocumenterおよびWorkflow Coordinatorは、IM確定と計画作成の明示指示前に接続しない。
+- Planner、Implementer、Tester、Security Operator、Reviewer、DocumenterおよびWorkflow Coordinatorは、IM確定と計画作成の明示指示前に接続しない。
 
 ## 発火タイミングと適用条件
 
@@ -97,7 +97,7 @@ IM・要件定義はOwnerと人間の直接対話だけで行う。Workflow Coor
 
 - 会話で新しい決定が発生するたびに`REQ-xxx`を追加し、issue-memoの比較表または対応台帳へ即時反映する。
 - Plannerはすべての`REQ-xxx`を`plan-proposal.md`の目的、修正要約、処理単位、対象外、完了判定のいずれかへ対応付ける。対応先がない要件を残したまま計画承認を求めてはならない。
-- Implementer、Reviewer、Documenterは`REQ-xxx`と`CHG-xxx`の対応を入力・受入・記録の境界で再照合する。
+- Implementer、Tester、Security Operator、Reviewer、Documenterは`REQ-xxx`と`CHG-xxx`の対応を入力・受入・記録の境界で再照合する。
 - 対応IDの欠落、重複、未計画、要件と計画の意味不一致がある場合は、Planner接続、計画承認、後工程接続、完了を停止する。
 - `REQ-xxx`は要件定義の識別子、`CHG-xxx`は計画の修正識別子として役割を混同しない。固定値の実体IDは各資料内で一意に採番する。
 

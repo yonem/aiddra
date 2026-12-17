@@ -7,7 +7,7 @@ status: active
 
 ## TASK-033標準工程の参照境界
 
-標準工程はDelivery（Planner→Implementer→Documenter）と独立Reviewerを基本とし、同時稼働は1件とする。Tester・Security OperatorはOwner承認済み計画に明記された例外の場合だけ接続する。用語は`rules/glossary.md`、固有責務は`worker-definitions/`、完了境界は`rules/development-improvement-record.md`を正本として参照する。
+工程構成の既定値はPlanner→Implementer→Tester→Security Operator→Reviewer→Documenterとし、各フェーズを別実行単位で順番に接続する。同時稼働は1件とする。工程構成はローカルルールで上書きでき、上書きした場合は根拠をWorker Registryとhandoff eventへ記録する。用語は`rules/glossary.md`、固有責務は`worker-definitions/`、完了境界は`rules/development-improvement-record.md`を正本として参照する。
 
 ## 目的
 
@@ -51,18 +51,18 @@ Ownerが計画を承認した場合、Workflow Coordinatorは追加の開始指�
 
 ### agent-workflow起因の輻輳分離
 
-ReviewerまたはCoordinatorが検出した事項は、最初に`品質修正`、`接続同期差分`、`工程境界不備`へ分類する。完全一致する代表ケースは`rules/issue-classification-cases.md`の固定処理を適用し、複数一致・根拠不足・定義との矛盾は工程境界不備として停止する。`品質修正`だけが、承認済み計画の成果物を是正するImplementer→Reviewerの修正ラウンド対象である。
+ReviewerまたはCoordinatorが検出した事項は、最初に`品質修正`、`接続同期差分`、`工程境界不備`へ分類する。完全一致する代表ケースは`rules/issue-classification-cases.md`の固定処理を適用し、複数一致・根拠不足・定義との矛盾は工程境界不備として停止する。`品質修正`だけが、承認済み計画の成果物を是正する適用される工程構成に従う修正ラウンド対象である。
 
 - `接続同期差分`は、task ID、担当責務、担当resultの正本パス、内容フィンガープリントが一致し、時刻、表示状態、完了通知本文、観測値の取得可否だけが異なる場合に限る。Coordinatorは接続・終了状態を接続結果の正本としてWorker Registryと`task-log.md`へ一度だけ同期し、担当resultの内容・判定を変更しない。同期後に同じ工程境界の入力ゲートを再照合して継続し、Implementer・Reviewerの再接続、修正ラウンド、予算消費、eventの再発行を行わない。
-- `工程境界不備`は、task ID、担当責務、担当resultの正本パス、内容フィンガープリント、承認範囲、親Coordinator、実行ディレクトリの既知の不一致、結果資料の欠落または判定不能、正本の複数候補、eventのclaimまたは状態の矛盾、接続前指定制約の未確定をいう。Coordinatorは当該eventを`blocked`にし、原因、期待値、実際値、根拠、影響、停止理由、再開条件を一件の集約報告へ記録する。再開条件には、正本resultまたは接続証跡の訂正責任者、訂正対象、再照合する資料、Owner再判断の要否を必ず含める。現行taskの品質修正ラウンドへ混在させず、Implementer・Reviewer・Documenterを自動再接続しない。
+- `工程境界不備`は、task ID、担当責務、担当resultの正本パス、内容フィンガープリント、承認範囲、親Coordinator、実行ディレクトリの既知の不一致、結果資料の欠落または判定不能、正本の複数候補、eventのclaimまたは状態の矛盾、接続前指定制約の未確定をいう。Coordinatorは当該eventを`blocked`にし、原因、期待値、実際値、根拠、影響、停止理由、再開条件を一件の集約報告へ記録する。再開条件には、正本resultまたは接続証跡の訂正責任者、訂正対象、再照合する資料、Owner再判断の要否を必ず含める。現行taskの品質修正ラウンドへ混在させず、Implementer・Tester・Security Operator・Reviewer・Documenterを自動再接続しない。
 - `工程境界不備`の是正が必要な場合は、Ownerの明示判断により、現行taskを再開可能にする最小の記録同期か、agent-workflowの別imとして扱う。Coordinator、Reviewer、Implementerは自己判断でルール・接続設計・正本境界を変更して品質修正として処理しない。
 - 一つの報告に品質修正と工程境界不備が併存する場合は、指摘ID・根拠・影響・再開条件を分離して記録する。工程境界不備が品質修正の入力または証跡の信頼性に影響する場合は、品質修正も開始せず`blocked`にする。影響しない場合だけ、品質修正を既存予算内で継続できる。
 
-Workflow Coordinatorは計画承認後、Delivery実行単位を再開または継続接続してImplementer責務を接続する。Delivery完了後はclose相当の状態へ遷移し独立Reviewerを接続する。Reviewerが受入と判定した時点で自律工程を終了し、Coordinatorは受入根拠とDocumenter開始用のOwner判断を提示する。Ownerが受入結果を明示承認した場合だけ、Deliveryを再開または継続接続してDocumenter責務を接続する。完了通知だけでは次工程を開始せず、担当resultの内容・判定を確定し、`task-log.md`、Owner判断、入力ゲートを照合した後にhandoff eventを処理する。人間のOwnerとWorkflow Coordinatorの間に自動接続は作らず、承認要求はCoordinatorから人間へ提示する。
+Workflow Coordinatorは計画承認後、適用される工程構成に従い、各フェーズを新しい実行単位で順番に接続する。Reviewerが受入と判定した時点で自律工程を終了し、Coordinatorは受入根拠とDocumenter開始用のOwner判断を提示する。Ownerが受入結果を明示承認した場合だけ、新しいDocumenter実行単位を接続する。完了通知だけでは次工程を開始せず、担当resultの内容・判定を確定し、`task-log.md`、Owner判断、入力ゲートを照合した後にhandoff eventを処理する。人間のOwnerとWorkflow Coordinatorの間に自動接続は作らず、承認要求はCoordinatorから人間へ提示する。
 
-worker実行単位は実際に接続・再開された実行主体であり、親会話、ユーザー向け実行会話、ファイル側thread、実行コンテキストでは代替できない。Deliveryは同一task内でPlanner→Implementer→Documenterの論理責務を担当し、必要な切替は同じDelivery実行単位の再開または継続接続で行う。Reviewerは独立した実行単位として接続する。worker固有の指定制約は、選択したバックエンドと適用中ローカルルールから接続前に指定・照合する。指定設定が確認できない場合は接続・作業を停止する。指定済み実行単位の実測値が取得不能な場合は未確認として証跡を記録するが、それだけを理由に自律オーケストレーション、受入、記録完了を停止しない。新規ユーザー向け実行会話の作成をworker接続の代替手段にしてはならない。
+worker実行単位は実際に接続された実行主体であり、親会話、ユーザー向け実行会話、ファイル側thread、実行コンテキストでは代替できない。Planner、Implementer、Tester、Security Operator、Reviewer、Documenterは各フェーズ別実行単位とし、前フェーズの実行単位をresumeして次フェーズを担当させない。引き継ぎは承認済み`current-task.md`、担当result、Owner判断記録、正本資料への参照、未確認事項・停止条件・再開条件だけとし、会話履歴、思考過程、未記録の前提を引き継がない。同一フェーズ内の再開はAttemptと再開理由を記録した場合だけ許容し、再レビューは新しいReviewer実行単位で行う。worker固有の指定制約は、選択したバックエンドと適用中ローカルルールから接続前に指定・照合する。指定設定が確認できない場合は接続・作業を停止する。指定済み実行単位の実測値が取得不能な場合は未確認として証跡を記録するが、それだけを理由に自律オーケストレーション、受入、記録完了を停止しない。自律サイクル、PC移行、バックエンド移行、復旧監査、接続失敗を理由に、作業スレッド、ファイル側thread、実行コンテキスト、project、Coordinator用スレッド、ユーザー向け会話を自動追加してはならない。新規作成はOwnerが対象と目的を明示して指示した場合だけとし、計画承認や自律サイクル開始はその承認を代替しない。自律サイクル中に新規作成してよいのは、既存Coordinator配下のフェーズ別worker実行単位だけである。
 
-## 最小worker実行単位運用
+## フェーズ別worker実行単位運用
 
 ### 接続後報告不整合の継続基準
 
@@ -74,15 +74,14 @@ worker実行単位は実際に接続・再開された実行主体であり、�
 
 workerの役割は責務の区分であり、常設実行単位や事前作成済みの役割枠を意味しない。Workflow Coordinatorは、承認済み計画の次工程に必要な役割だけをjust-in-timeで接続する。
 
-- 同時に開いてよいSubagentは1件だけとする。TesterとSecurity Operatorを含め、並行接続を行わない。
-- Worker Registryの役割行は接続許可または在庫を示さない。未接続役割は`準備中`、計画上不要な役割は`対象外`として記録し、Subagentを作成しない。
-- 標準構成はDelivery Subagent 1件と独立Reviewer Subagent 1件だけとする。Delivery Subagentは同一task内でPlanner、Implementer、Documenterの論理責務を順番に担当し、役割切替時はclose済みの同一Subagentをresumeする。
-- TesterとSecurity Operatorは独立Subagentにしない。承認済み計画に外部接続、高リスク変更、または独立検証の必要性が明記され、Ownerが例外を承認した場合だけ、必要な1件を順番に接続する。
-- 各Subagentは担当resultとtask-logの記録を完了し、Ownerが次工程の入力照合を終えた直後にcloseする。完了済みSubagentを待機・常設・次task用の予備として保持しない。
-- Deliveryは同一task内でPlanner、Implementer、Documenterの論理責務を順次担当するため、Owner承認後のImplementer、およびReviewer受入結果をOwnerが明示承認した後のDocumenterへの切替は、閉じた同一Delivery Subagentをresumeして行える。別task、未確認の状態、または例外条件の不足を理由に新規Subagentを追加しない。
-- Subagentの作成、resume、closeは、役割、task-id、理由、結果資料、前後のopen件数をtask-logへ記録する。1件上限を照合できない場合は接続せず停止する。
-- Subagentの恒久構成は、Delivery 1件と独立Reviewer 1件を上限とする。既存Subagentのresumeまたは親sessionへのsend_inputが明示的に不可能と検証された場合でも、Ownerの個別承認なしに代替Subagentを自動作成してはならない。作成拒否・接続不能時はOwner本体が作業を継続し、必要なら停止理由を記録する。
-- 現行Subagent一覧は運用・監査履歴として保持し、一覧を減らすための削除操作を前提にしない。完了済みSubagentはclose状態として記録し、履歴上の存在と現在のopen件数を分けて扱う。
+- 同時に稼働してよいworker実行単位は1件だけとし、並行接続を行わない。
+- Worker Registryのフェーズ／Attempt行は接続許可または在庫を示さない。未接続フェーズは`準備中`とし、適用される工程構成のフェーズを実行単位なしで完了扱いにしない。
+- 既定の工程構成はPlanner、Implementer、Tester、Security Operator、Reviewer、Documenterの各フェーズ別実行単位とする。フェーズ切替時は前フェーズのresult確定、task-log記録、handoff event処理、close相当の終了確認を終えてから、新しい実行単位を接続する。
+- 各実行単位は担当resultとtask-logの記録を完了し、次工程の入力照合を終えた直後にclose相当の終了状態へ遷移する。完了済み実行単位を待機・常設・次フェーズや次task用の予備として保持しない。
+- 同一フェーズ内の継続、計画修正、品質修正、記録修正では、同じ実行単位を再開してよい。その場合はAttempt、再開理由、入力成果物をRegistryとtask-logへ記録する。接続不能や実行単位喪失で新しい実行単位を使う場合も、同一フェーズの新しいAttemptとして前Attemptのresultと未完了事項を引き継ぐ。再レビューだけは新しいReviewer実行単位を必須とする。
+- 実行単位の作成、同一フェーズ内再開、close相当の終了は、フェーズ、Attempt、task-id、理由、入力・出力成果物、前後の稼働件数をtask-logへ記録する。1件上限を照合できない場合は接続せず停止する。
+- 接続失敗時は、新しい作業スレッド等を作成して回避せず、前フェーズの実行単位、Coordinator、Owner本体でも代替しない。同一フェーズの新しいAttemptとして再接続するか、停止理由と再開条件を記録してOwner判断を求める。接続失敗と、接続後にresultを出さなかった失敗は分けて記録する。
+- 現行実行単位一覧は運用・監査履歴として保持し、一覧を減らすための削除操作を前提にしない。完了済み実行単位はclose相当の状態として記録し、履歴上の存在と現在の稼働件数を分けて扱う。異なるフェーズで同じ実行単位IDが現れた場合は工程境界不備として停止する。
 
 ## handoff eventの排他制御と復旧監査
 
@@ -97,7 +96,7 @@ handoff eventは通常遷移の排他制御を行い、復旧監査の起動方�
 
 `handoff-events.md`は`rules/handoff-event-contract.md`の必須項目を保持する。新規taskは完全な必須項目で台帳を作成し、進行中taskの既存eventは同契約の移行境界に従って補完または当該eventだけを`blocked`にする。状態は`queued`、`processing`、`completed`、`blocked`、`cancelled`を使用する。`processing`が残る場合は同一eventを再実行せず、接続結果を照合して`completed`または`blocked`へ確定するまで後続eventを進めない。台帳不整合または復旧不能だけをOwner判断の停止理由とする。
 
-工程遷移は、Planner→Implementer→必要なTester / Security Operator→Reviewer→OwnerによるReviewer受入結果の承認→Documenter→Workflow CoordinatorのIRリマインド・完了判断要求とする。Reviewer受入で自律工程を終了し、DocumenterはOwner承認後の別工程として扱う。人間はWorkflow Coordinatorへ指示し、worker間の任意送信を正式な引継ぎにしない。次工程の接続前に、直前workerの完了通知、担当result、Owner判断、Registry更新を、それぞれの正本範囲で照合する。完了通知だけではhandoff eventを処理せず、担当resultの内容・判定と入力ゲートを確定してからclaimする。実行単位IDの取得不能だけでは停止せず、接続同期差分は一度の同期後に継続する。工程境界不備、結果資料の欠落、承認不足、または代替証跡間の既知の矛盾は停止する。停止・再開の扱いはOwner判断または記録完了の工程境界でのみ確定する。
+工程遷移は、適用される工程構成に従う。既定値はPlanner→Implementer→Tester→Security Operator→Reviewer→OwnerによるReviewer受入結果の承認→Documenter→Workflow CoordinatorのIRリマインド・完了判断要求とする。Reviewer受入で自律工程を終了し、DocumenterはOwner承認後の別工程として扱う。人間はWorkflow Coordinatorへ指示し、worker間の任意送信を正式な引継ぎにしない。次工程の接続前に、直前workerの完了通知、担当result、Owner判断、Registry更新を、それぞれの正本範囲で照合する。完了通知だけではhandoff eventを処理せず、担当resultの内容・判定と入力ゲートを確定してからclaimする。実行単位IDの取得不能だけでは停止せず、接続同期差分は一度の同期後に継続する。工程境界不備、結果資料の欠落、承認不足、または代替証跡間の既知の矛盾は停止する。停止・再開の扱いはOwner判断または記録完了の工程境界でのみ確定する。
 
 実行単位の完了通知が取得不能な場合は、Workflow Coordinatorの次回実行時に現行resultと`task-log.md`を照合して未接続工程を復旧する。通知送信の失敗や実行画面の表示だけでは工程を停止しない。結果資料の欠落、不一致、停止判定、または工程影響が`停止`のOwner判断残件は停止条件とする。
 
@@ -127,7 +126,7 @@ Agentは次の条件をすべて確認した時点で、Reviewer受入要求を�
 ## 外部接続・worker作成
 
 - 外部接続は`integration-ledger`の承認済み・有効・期限内・対象一致を確認してから実行要求を起動する。
-- worker作成はproject、role、権限、重複、実行環境、失敗時停止を確認してから実行要求を起動する。
+- worker作成は既存Coordinator、既存の作業スレッド／ファイル側thread／実行コンテキスト／project、フェーズ、Attempt、権限、重複、実行環境、失敗時停止を確認してから実行要求を起動する。worker作成を理由に作業スレッド等を新規作成しない。
 - 接続または作成に失敗した場合、同一原因の自動リトライを繰り返さず停止し、6項目で報告する。
 
 ## 監査証跡

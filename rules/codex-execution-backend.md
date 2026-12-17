@@ -12,17 +12,17 @@ status: active
 ## 適用と有効化
 
 - `rules/execution-portability.md`に従い、対象taskの明示指定または完全一致するローカルルールによってCodexが選択された場合だけ適用する。選択済みのCodexを計画承認時に再指定・再確認してはならない。
-- Workflow Coordinatorは、対象taskを管理するCoordinator threadとする。worker実行単位は同threadに接続したDeliveryまたはReviewer Subagentとする。
+- Workflow Coordinatorは、対象taskを管理する既存Coordinator threadとする。worker実行単位は同thread配下に接続するフェーズ別Subagentとし、Planner、Implementer、Tester、Security Operator、Reviewer、Documenterごとに別Subagentを使う。
 - Coordinator thread、対象task、実行コンテキスト、結果資料の保存先、Owner承認済み範囲を照合できない場合は、バックエンドを有効化せずOwner判断を求める。
 - Ownerが計画を承認した時点で、CoordinatorはCodexバックエンドを有効化し、承認済み範囲の最初の未接続工程を開始する。自律サイクル開始、Coordinator再開、またはheartbeat有効化の別途指示を待ってはならない。
-- 本規約の追加だけでactive taskのない既存Coordinator、Subagent、heartbeatを作成・再開・有効化してはならない。
+- 本規約の追加だけでactive taskのない既存Coordinator、Subagent、heartbeatを作成・再開・有効化してはならない。自律サイクル、PC移行、バックエンド移行、復旧監査、接続失敗を理由に、作業スレッド、ファイル側thread、実行コンテキスト、project、Coordinator用スレッド、ユーザー向け会話を自動追加してはならない。新規作成してよいのは、既存Coordinator配下のフェーズ別Subagentだけである。
 
 ## 能力対応表
 
 | 共通能力 | Codexでの実現 | 正本となる証跡 | 利用不能時 |
 | --- | --- | --- | --- |
-| 接続 | Coordinatorが承認済みの論理責務を担うSubagentへ接続またはresumeする | 接続ツール結果、Worker Registry、`task-log.md` | 既存実行単位の継続可否を確認し、代替作成はOwner承認なしに行わない |
-| 再開 | 同一taskのclose済みDeliveryをresumeし、次の論理責務を明示する | resume結果、担当result、`task-log.md` | resume不能を記録し、Owner本体による継続またはOwner判断へ分岐する |
+| フェーズ別接続 | Coordinatorがフェーズごとに新しいSubagentを接続する | 接続ツール結果、Worker Registry、`task-log.md` | 前フェーズのSubagent、Coordinator、Owner本体で代替せず、同一フェーズの新しいAttemptとして再接続するか停止してOwner判断を求める |
+| 同一フェーズ内再開 | 同じフェーズのSubagentだけをresumeし、Attemptと再開理由を明示する。再レビューは新しいReviewer Subagentを接続する | resume／接続結果、担当result、`task-log.md` | resume不能を記録し、同一フェーズの新しいAttemptとして接続するか停止してOwner判断を求める |
 | 観測 | 接続ツール結果、Codex API観測値、Worker Registry、結果資料を照合する | 取得範囲と代替証跡を含む`task-log.md` | API観測不能は`未確認`。既知の矛盾がなければ通常遷移を止めない |
 | 完了証跡 | 完了・close結果を接続・終了状態の証跡、担当resultを内容・判定・次工程入力の正本として分離して照合する | 担当result、close結果、`task-log.md` | 接続同期差分は一度の同期後に継続し、結果資料欠落・判定不能・工程境界不備は停止する |
 | handoff event通知 | Coordinatorが完了証跡の確定直後にイベントを記録・claimし、次工程を接続する | `result/handoff-events.md`、接続結果、`task-log.md` | 新規taskは共通契約の必須項目を記録し、既存eventは移行境界に従う |
@@ -39,7 +39,7 @@ Codex外の常駐ディスパッチャー、独自スクリプト、追加の言
 3. task ID、担当責務、結果パス、内容フィンガープリント、承認範囲、親Coordinator、実行ディレクトリの不一致、結果資料の欠落または判定不能は工程境界不備としてeventを`blocked`にし、訂正責任者、訂正対象、再照合資料、Owner再判断の要否を記録する。
 4. task-id、発生元責務、工程、結果資料、内容フィンガープリントからhandoff event IDを確定し、共通契約に従って`handoff-events.md`へ`queued`で記録する。
 5. 同一event IDが既に存在する場合は新規接続を行わない。同一工程境界に異なる結果フィンガープリントがある場合は`blocked`として記録し、Ownerへ提示する。矛盾がないeventだけをclaimし、重複・並行処理を行わない。
-6. 承認済み範囲と次工程の入力ゲートを満たす場合、追加の開始指示やheartbeat実行を待たず、次のSubagent接続またはresumeを行う。
+6. 承認済み範囲と次工程の入力ゲートを満たす場合、追加の開始指示やheartbeat実行を待たず、次フェーズ用の新しいSubagentを接続する。同一フェーズ内の再開だけresumeを許容し、Attemptと理由を記録する。
 7. 接続結果と処理結果を記録してeventを`completed`へ更新する。Owner判断、停止、または結果欠落の場合は`blocked`と再開条件を記録し、次工程を接続しない。状態遷移と中断時の照合は`rules/handoff-event-contract.md`に従う。
 
 ```text
@@ -47,7 +47,7 @@ Subagent完了
   → result / task-log / Registry照合
   → handoff eventをqueuedで記録
   → Coordinatorがprocessingとしてclaim
-  → 次工程を接続またはresume
+  → 次フェーズ用の新しいSubagentを接続（同一フェーズ内再開だけresume）
   → 結果記録後にcompleted
 ```
 
@@ -77,7 +77,9 @@ Subagent ID、親session、Codex project、実測モデル・推論、一覧、�
 
 次を確認できる場合に、Codexバックエンドが当該taskで有効と判定する。
 
-- Coordinator、Subagent、結果資料、event台帳、heartbeat設定の役割と記録先が一意である
+- Coordinator、フェーズ別Subagent、結果資料、event台帳、heartbeat設定の役割と記録先が一意である
+- 各フェーズが別Subagentであり、異なるフェーズで同じSubagent IDを共有していない
+- 作業スレッド等を自動追加せず、既存Coordinator配下のフェーズ別Subagentだけを作成できる
 - Subagent完了から次工程接続までの通常経路が、heartbeatを待たずに記録される
 - eventの台帳、`queued`、`processing`、`completed`、`blocked`とclaim責任を照合できる
 - heartbeatが未処理・残留eventの復旧監査に限定され、通常経路を遅延させない

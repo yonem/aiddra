@@ -63,7 +63,7 @@ Documenter記録後は現行taskの記録状態、Ownerのclose確認または�
 ## 要約項目と照合順序
 
 1. Task Contextとして、task-id、タスク名、目的、対象スレッド、実行コンテキストまたは代替境界証跡、対象リポジトリ、実行ディレクトリ、ブランチ、状態、原典パスを表示する。
-2. Worker Registryを論理責務、実行単位種別、実行単位ID、親Coordinatorコンテキスト、Registry上の状態として表示する。Deliveryは3論理責務で同一IDを共有し、Reviewerは独立IDとする。Registry記録は `記録済み` とし、live worker状態は常に `未確認` と分けて表示する。
+2. Worker Registryをフェーズ、Attempt、実行単位ID、前フェーズ実行単位ID、親Coordinatorコンテキスト、入力・出力成果物、Registry上の状態として表示する。各フェーズは別実行単位とし、異なるフェーズで同じIDが現れた場合は`矛盾`として表示する。適用される工程構成に応じた担当resultの状態を表示する。Registry記録は `記録済み` とし、live worker状態は常に `未確認` と分けて表示する。
 3. 現行resultの存在、担当worker、次worker、未確認事項を表示する。履歴resultを現行resultの代替として扱わない。
 4. Owner判断表から工程影響が`停止`の`要判断`、`未回答`、`保留`、不明、本文不一致を停止残件として、`非停止`判断を後続候補として分けて表示する。
 5. 進行中タスクの共通台帳に記録されている対象外・後続候補・安全性制約を短く表示する。
@@ -81,7 +81,7 @@ Documenter記録後は現行taskの記録状態、Ownerのclose確認または�
 
 次の場合は、状態サマリーを次worker接続の承認根拠にしない。
 
-- Worker Registryと現行resultの論理責務・実行単位ID・親Coordinatorコンテキスト・実行コンテキストが一致しない
+- Worker Registryと現行resultのフェーズ・Attempt・実行単位ID・前フェーズ実行単位ID・親Coordinatorコンテキスト・実行コンテキスト・入力／出力成果物が一致しない、または異なるフェーズで同じ実行単位IDを共有している
 - live状態が取得できないのに「実行中」「完了」「正常」と記録しようとする
 - 工程影響が`停止`のOwner判断残件が1件でもある
 - current-taskとresult/historyのtask-id、タスク名、目的、project/thread、対象、原典パスが混在している
@@ -131,9 +131,9 @@ Markdownの最小形式:
 - 次worker: <role>
 - live worker状態: 未確認（Registryの記録値のみ）
 
-| 役割 | 実行単位ID | 親Coordinatorコンテキスト | Registry | live |
-| --- | --- | --- | --- | --- |
-| Reviewer | <subagent-id> | <parent-session> | 記録済み | 未確認 |
+| フェーズ | Attempt | 実行単位ID | 前フェーズ実行単位ID | 親Coordinatorコンテキスト | Registry | live |
+| --- | --- | --- | --- | --- | --- | --- |
+| Reviewer | 1 | <execution-unit-id> | <previous-execution-unit-id> | <parent-coordinator-context> | 記録済み | 未確認 |
 
 ## 未確認事項
 - <理由またはなし>
@@ -155,7 +155,8 @@ JSONの最小形式:
   "thread": "<thread-name>",
   "workers": [
     {
-      "role": "Reviewer",
+      "phase": "Reviewer",
+      "attempt": 1,
       "executionUnitId": "<execution-unit-id>",
       "parentCoordinatorContext": "<parent-coordinator-context>",
       "registryStatus": "記録済み",

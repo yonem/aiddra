@@ -14,7 +14,7 @@ status: active
 - すべての依頼は、最初に本モードの適格性を判定する。
 - `標準タスクで対応`または`計画から対応`が明示された依頼は、簡易モードで変更せず、標準IMを開始する。
 - 相談、質問、説明依頼、比較依頼など、変更の明示指示を含まない依頼は、判定・回答だけを行い、ファイル、状態、外部サービスを変更しない。
-- 明示された変更依頼が適格であれば、単一の実行主体が直ちに対応する。Planner、Implementer、Reviewer、Documenter、Coordinator、handoff event、heartbeatは開始しない。
+- 明示された変更依頼が適格であれば、単一の実行主体が直ちに対応する。Planner、Implementer、Tester、Security Operator、Reviewer、Documenter、Coordinator、handoff event、heartbeatは開始しない。
 
 ## 適格性と自動昇格
 

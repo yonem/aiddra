@@ -56,14 +56,14 @@ status: active
 
 Worker Registryは、接続前の指定制約と、接続後に取得できる実測値・状態を分けて記録する正本である。ユーザー向け会話、ファイル側thread、worker実行単位、実行バックエンドを混同しない。接続前の指定制約が確認できない場合は接続しない。指定済みworker実行単位の実測値を取得できない場合は`未確認`として記録するが、それだけで自律オーケストレーション・受入・完了を停止せず、親会話、会話、ファイル側threadをworker実行単位の代替にしない。
 
-| 論理責務 | 実行単位種別 | 実行単位ID | 親Coordinatorコンテキスト | 所属実行コンテキスト | 指定制約 | 実測制約 | 実行ディレクトリ | 状態 | 確認日時・証跡 | 更新責任者 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Planner | Delivery |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
-| Implementer | Delivery（Planner完了後に再開または同等の継続接続） |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
-| Documenter | Delivery（Reviewer受入結果をOwnerが明示承認した後に再開または同等の継続接続） |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
-| Reviewer | 独立Reviewer実行単位 |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
-| Tester | 例外worker実行単位 |  |  |  |  |  |  | 対象外 |  | Workflow Coordinator |
-| Security Operator | 例外worker実行単位 |  |  |  |  |  |  | 対象外 |  | Workflow Coordinator |
+| フェーズ | Attempt | 実行単位ID | 前フェーズ実行単位ID | 親Coordinatorコンテキスト | 所属実行コンテキスト | 入力成果物・フィンガープリント | 出力成果物・フィンガープリント | 指定制約 | 実測制約 | 実行ディレクトリ | 状態 | 開始・終了証跡 | 更新責任者 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Planner | 1 |  |  |  |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
+| Implementer | 1 |  |  |  |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
+| Tester | 1 |  |  |  |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
+| Security Operator | 1 |  |  |  |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
+| Reviewer | 1 |  |  |  |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
+| Documenter | 1 |  |  |  |  |  |  |  |  |  | 準備中 |  | Workflow Coordinator |
 
 ### Coordinator返却先
 
@@ -72,7 +72,7 @@ Worker Registryは、接続前の指定制約と、接続後に取得できる�
 | 親Coordinatorコンテキスト |  |
 | 報告対象 | Workflow Coordinator。Owner判断はCoordinatorがOwnerへ提示する |
 
-workerは親Coordinatorコンテキストに属する実行単位として接続されたことを確認する。標準worker実行単位はDelivery 1件と独立Reviewer 1件であり、Deliveryは同一task内で再開または同等の継続接続によりPlanner、Implementer、Documenterの論理責務を順次担当する。Reviewerは独立したworker実行単位である。ユーザー向け会話ID、ファイル側thread名、実行コンテキストID、親CoordinatorコンテキストIDは実行単位IDの代替に使用しない。親Coordinatorコンテキストまたは接続前の指定制約が確認不能なら接続を開始しない。実測値が取得不能なら未確認として証跡を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。TesterとSecurity Operatorは、承認済み計画に外部接続、高リスク変更、または独立検証が明記され、Owner例外承認がある場合だけ`対象外`から更新する。
+workerは既存の親Coordinatorコンテキスト配下に、担当フェーズ専用の実行単位として接続されたことを確認する。Planner、Implementer、Tester、Security Operator、Reviewer、Documenterは各フェーズ別実行単位とし、同時稼働は1件までとする。異なるフェーズで同じ実行単位IDを共有してはならない。同一フェーズ内の再開はAttemptと再開理由を記録した場合だけ許容し、再レビューは新しいReviewer実行単位で行う。ユーザー向け会話ID、ファイル側thread名、実行コンテキストID、親CoordinatorコンテキストIDは実行単位IDの代替に使用しない。親Coordinatorコンテキストまたは接続前の指定制約が確認不能なら接続を開始しない。実測値が取得不能なら未確認として証跡を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。
 ```
 
 ## 記載ルール
@@ -88,8 +88,8 @@ workerは親Coordinatorコンテキストに属する実行単位として接続
 - 新規作成した作業ブランチ名は、作成後に `current-task.md` と担当結果ファイルへ記録する
 - `Task Definition`はPlannerが計画を作成できる具体性で記載する
 - `Task Lifecycle`はタスクの開始、完了、退避、退避済みタスク対応を追跡するために記載する。退避済みタスク対応では、依頼元チャット、同じtask-idの重複確認、作業環境の分離確認、最新の有効な履歴資料の特定結果を記録する。履歴へ退避しない場合も、未実施理由を結果ファイルへ記録する
-- Worker RegistryはWorkflow CoordinatorがDelivery、Reviewer、例外workerの接続・再利用方針を承認済み計画と照合して更新する。Deliveryの論理責務行は同一実行単位IDを共有してよい。各worker実行単位は開始前に実行バックエンドの指定制約を確定して接続要求へ渡し、確定不能なら接続・作業を停止する。接続後の完了通知は接続・終了状態の証跡、担当resultは内容・判定・次工程入力の正本として分離する。接続同期差分は接続状態だけをRegistryとtask-logへ一度だけ同期し、担当resultを更新しない。task ID、担当責務、結果パス、内容フィンガープリント、承認範囲、親Coordinatorコンテキスト、実行ディレクトリの既知の不一致、結果資料の欠落または判定不能は`blocked`とし、訂正責任者、訂正対象、再照合資料、Owner再判断の要否を再開条件へ記録する。
-- Reviewerの実行単位IDはレビューAttempt単位で記録する。再接続後は現行AttemptのIDをWorker Registryと現行`review.md`へ記録し、過去AttemptのIDは履歴として保持する。過去AttemptとのID差分、またはID変更だけを理由に工程状態を不一致・未受入へ戻さない。
+- Worker RegistryはWorkflow Coordinatorが各フェーズ／Attemptの接続方針を承認済み計画と照合して更新する。異なるフェーズで同じ実行単位IDが現れた場合は工程境界不備として停止する。同一フェーズ内の再開で同じIDを使う場合だけ、Attemptと再開理由を記録して許容する。接続不能や実行単位喪失で新しい実行単位を使う場合は同一フェーズの新しいAttemptとして記録する。各worker実行単位は開始前に実行バックエンドの指定制約を確定して接続要求へ渡し、確定不能なら接続・作業を停止する。接続後の完了通知は接続・終了状態の証跡、担当resultは内容・判定・次工程入力の正本として分離する。接続同期差分は接続状態だけをRegistryとtask-logへ一度だけ同期し、担当resultを更新しない。task ID、担当責務、結果パス、内容フィンガープリント、承認範囲、親Coordinatorコンテキスト、実行ディレクトリの既知の不一致、結果資料の欠落または判定不能は`blocked`とし、訂正責任者、訂正対象、再照合資料、Owner再判断の要否を再開条件へ記録する。
+- Reviewerの実行単位IDはレビューAttempt単位で記録し、再レビューでは新しいReviewer実行単位を使う。現行AttemptのIDをWorker Registryと現行`review.md`へ記録し、過去AttemptのIDは履歴として保持する。過去AttemptとのID差分、またはID変更だけを理由に工程状態を不一致・未受入へ戻さない。
 - `current-task.md`は識別情報・対象・Task Lifecycleの正本とし、共通進捗は`task-progress.md`、承認済み計画は`result/plan.md`、Implementer結果は`result/changes.md`、Reviewer判定は`result/review.md`を正本とする。`history/index.md`は要約・候補の参照であり、これらのresultを代替しない
 - 各資料の更新責任と更新境界は`rules/thread-operation.md`の資料マップに従う。正本候補が複数、参照切れ、責務重複、更新境界不明の場合は推測で補正せず停止する
 - `タスクID`は新規タスクの論理識別子として必須とし、Task DefinitionとTask Lifecycleで同じ値を記録する。タスク名だけで別タスクを統合しない

@@ -222,7 +222,7 @@ Documenterは最後のworkerであってもタスク完了を確定しない。D
 - 共通rules、worker定義、報告テンプレート、導入確認手順が配置されている
 - 適用範囲と優先順位、正本、更新責任、記録先が確認できる
 - `current-task.md`と`task-progress.md`を初期作成できる
-- Planner、Implementer、Reviewer、Documenterの役割・入力・出力が確認できる
+- Planner、Implementer、Tester、Security Operator、Reviewer、Documenterの役割・入力・出力が確認できる
 - Owner承認、Reviewer受入、Reviewer受入結果に対するOwnerのDocumenter開始承認、実運用効果確認、Documenter記録の境界が確認できる
 - 改善事項の共通記録とタスク固有ログを分離できる
 - 次タスク開始時、効果確認中、承認範囲外の是正時の停止条件を確認できる

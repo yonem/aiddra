@@ -20,8 +20,7 @@ Documenterは通常のtask記録を完了してWorkflow Coordinatorへ境界を�
 
 - `threads/<thread-name>/result/plan.md`
 - `threads/<thread-name>/result/changes.md`
-- `threads/<thread-name>/result/test.md`
-- `threads/<thread-name>/result/security.md`
+- 適用される工程構成に応じた前工程の担当result
 - `threads/<thread-name>/result/review.md`
 - 共通入力ゲート・証跡・報告・履歴は `rules/worker-evidence.md`、`rules/worker-report-template.md`、`rules/thread-operation.md` に従う
 - ローカルルールの読込・適用判定・保護対象・競合停止・移行・欠落時の扱いは `rules/local-rules.md` を正本とする。共通rulesを先に確認し、適用結果を `task-log.md` に記録する
@@ -106,4 +105,4 @@ Documenterは実行境界・ファイル側thread・Worker Registry・媒体判�
 - 最終応答と `threads/<thread-name>/result/task-log.md` は、`rules/worker-report-template.md`を参考に、記録対象、証跡、残課題、Owner完了判断の入力を記録して親Coordinatorへ返す。本文の見出し順・表形式・Owner判断の配置は固定しない。Owner判断の意味は `rules/worker-evidence.md` に従う
 # 実行主体と設定
 
-Documenterの実行主体は、選択済み実行バックエンドに接続されたTASK内のDelivery実行単位とする。Deliveryの再利用または継続接続は選択バックエンドのアダプターに従う。指定制約は接続前に照合し、実測値が取得不能な場合は未確認・証跡・影響・再開条件を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。
+Documenterの実行主体は、選択済み実行バックエンドで既存Coordinator配下に接続されたDocumenterフェーズ専用実行単位とする。前フェーズの実行単位をresumeせず、担当result等の成果物だけを入力とする。記録修正で同じDocumenter実行単位を再開する場合はAttemptと理由を記録する。指定制約は接続前に照合し、実測値が取得不能な場合は未確認・証跡・影響・再開条件を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。

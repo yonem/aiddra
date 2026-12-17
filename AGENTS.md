@@ -14,8 +14,8 @@
 - 技術非依存性は役割、能力、入出力、状態、判定基準、証跡、停止条件で確認し、媒体変更後も正本・責任・状態・証跡・完了条件の意味を維持する。避けられない技術依存は例外記録なしに共通仕様へ組み込まない
 - コミットは1目的にまとめ、コミットメッセージ規約に従う
 - workerの役割、作業領域、入出力は `worker-definitions/` の定義に従う
-- worker役割は常設エージェントを意味しない。標準は同一task内で再利用または継続接続するDelivery実行単位1件（Planner・Implementer・Documenter）と独立Reviewer実行単位1件だけとし、同時に稼働する実行単位は1件までとする。Tester・Security OperatorはOwner承認済み例外だけである。担当resultとtask-logの照合後は完了済み実行単位を選択バックエンドの終了状態へ遷移する。既存実行単位の再開または親Coordinatorへの結果返却が明示的に不可能でも、Ownerの個別承認なしに代替実行単位を自動作成せず、接続不能時はOwner本体が継続または停止理由を記録する。現行実行単位一覧は履歴として保持し、削除操作を前提にしない。バックエンド固有の操作は選択されたアダプター、共通の責務と停止条件は `rules/automation-operation.md` に従う
-- worker間の正式な引き継ぎは会話ではなく、対象スレッドの `threads/<thread-name>/result/` の結果ファイルで行う。退避済みタスクへの対応では、依頼を受けたチャットを確認・報告・承認の場とし、作業資料は`history/<task-id>/`内の最新の有効な`docs/`・`result/`を直接更新する。既存の作業スレッドへの復元を前提としない。詳細は `rules/thread-operation.md` に従う
+- worker役割は常設エージェントを意味しない。Planner、Implementer、Tester、Security Operator、Reviewer、Documenterは各フェーズ別実行単位とし、同時に稼働する実行単位は1件までとする。前フェーズの実行単位をresumeして次フェーズを担当させず、引き継ぎは担当result等の成果物だけで行う。同一フェーズ内の再開はAttemptと再開理由を記録した場合だけ許容し、再レビューは新しいReviewer実行単位で行う。担当resultとtask-logの照合後は完了済み実行単位を選択バックエンドの終了状態へ遷移する。接続不能時に前フェーズの実行単位、Coordinator、Owner本体で代替せず、同一フェーズの新しいAttemptとして再接続するか停止理由を記録する。現行実行単位一覧は履歴として保持し、削除操作を前提にしない。バックエンド固有の操作は選択されたアダプター、共通の責務と停止条件は `rules/automation-operation.md` に従う
+- worker間の正式な引き継ぎは会話履歴、思考過程、未記録の前提ではなく、対象スレッドの `threads/<thread-name>/result/` の結果ファイル、承認済み`current-task.md`、Owner判断記録、正本資料への参照で行う。退避済みタスクへの対応では、依頼を受けたチャットを確認・報告・承認の場とし、作業資料は`history/<task-id>/`内の最新の有効な`docs/`・`result/`を直接更新する。既存の作業スレッドへの復元を前提としない。詳細は `rules/thread-operation.md` に従う
 - 各workerは完了時に親タスクへ判定、結果ファイル、未確認事項、次のworkerを報告し、親タスクは確認後に次工程へ接続する
 - 各workerの完了報告の項目順・Owner判断の配置は `rules/worker-report-template.md` に従う
 - Owner判断の意味、OJ採番、本文表示、IDなし・不明・重複・対象外回答の扱いは `rules/worker-evidence.md` に従う。計画必須情報とOJ回答プロンプトは同ルールのOwner回答コードブロックゲートに従い、必ず別々のコードブロックへ記載する。OJ回答プロンプトにはID・要約・既定値`=yes`だけを記載し、自己判断で省略・併記・分割しない
@@ -74,16 +74,20 @@
 ```text
 threads/<thread-name>/result/current-task.md
   ↓
-Delivery（Planner）
+Planner実行単位
   ↓ Owner承認
-Delivery（Implementer）
+Implementer実行単位
   ↓
-独立Reviewer
+Tester実行単位
+  ↓
+Security Operator実行単位
+  ↓
+Reviewer実行単位
   ↓ OwnerがReviewer受入結果を承認
-Delivery（Documenter）
+Documenter実行単位
   ↓ Ownerが完了を判断
 
-※ Tester / Security Operatorは、承認済み計画とOwner例外承認がある場合だけ、前工程close後に接続する。
+※ 各フェーズは別実行単位とし、同時稼働は1件までとする。
 ```
 
 - worker固有の現行結果ファイル、Documenterの`task-log.md`、動作確認記録のパスは `worker-definitions/` と `rules/thread-operation.md` に従う。通常は`threads/<thread-name>/...`とし、退避済みタスク対応では履歴側の最新の有効な`docs/`・`result/`配下の対応ファイルへ読み替える。履歴退避後の更新境界も同ルールに従う

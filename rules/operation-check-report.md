@@ -33,7 +33,7 @@ agent-workflowを別プロジェクトへ展開した場合、初回の動作確
 
 - 共通rules、worker定義、報告テンプレート、導入手順が対象プロジェクトへ配置されている
 - `current-task.md`、`task-progress.md`、worker結果、タスク固有ログ、汎用改善記録の記録先が確認できる
-- Planner、Implementer、Reviewer、Documenterの役割、入力、出力、更新責任が確認できる
+- Planner、Implementer、Tester、Security Operator、Reviewer、Documenterの役割、入力、出力、更新責任が確認できる
 - Reviewer受入と実運用後の効果確認が別判定であり、効果確認中の状態、証跡、担当、次回確認日、継続条件、再評価条件を記録できる
 - 承認範囲内の修正と、承認範囲外の新しい`TASK-xxx`起票の境界が確認できる
 - Documenterを省略する場合の記録責任者と記録先が明示されている

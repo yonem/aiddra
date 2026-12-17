@@ -51,3 +51,7 @@
 - 懸念がある場合は判定を保留して Owner に報告する
 - 判定は「問題なし」「懸念あり」「保留」のいずれかとする
 - 最終応答と `threads/<thread-name>/result/security.md` は、`rules/worker-report-template.md`を参考に、安全性確認、証跡、懸念、停止条件、次工程を記録して親タスクへ報告する。本文の見出し順・表形式・Owner判断の配置は固定しない。Owner判断の意味は `rules/worker-evidence.md` に従う
+
+# 実行主体と設定
+
+Security Operatorは、既定の工程構成ではImplementerの後、Reviewerの前に接続する。実行主体は、選択済み実行バックエンドで既存Coordinator配下に接続されたSecurity Operatorフェーズ専用実行単位とする。前フェーズの実行単位をresumeせず、承認済み計画、担当result等の成果物だけを入力とする。同一フェーズ内の再開はAttemptと再開理由を記録した場合だけ許容する。指定制約は接続前に照合し、実測値が取得不能な場合は未確認・証跡・影響を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。

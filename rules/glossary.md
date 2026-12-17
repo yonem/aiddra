@@ -11,7 +11,7 @@
 | Owner会話 | Ownerの判断・承認・明示トリガーを記録する会話 | ファイル側thread登録のために新規作成しない |
 | ユーザー向けCodexスレッド／会話 | Owner・利用者が見るCodex上の会話・作業画面 | ファイル側thread、Subagent、Codex projectと同一視しない。Subagent接続の代替に作成しない |
 | Codex会話 | ユーザー向けCodexスレッド／会話の旧表現 | 新規資料では上記の正式名を使用する |
-| クルー会話 | workerを実行する実Subagentの実行単位 | ユーザー向け会話、ファイル側thread、Codex projectと混同しない |
+| クルー会話 | 一つのフェーズを担当するworker実行単位。Codexでは別Subagent、他ツールでは別エージェント／セッション／プロセス／ジョブ／担当者へ対応付ける | ユーザー向け会話、ファイル側thread、Codex projectと混同しない。前フェーズの実行単位を次フェーズへ継続利用しない |
 | Codex project | taskの実行環境・所属境界 | `projectId`は所属を示し、task-idやthread名から推測しない。Subagentやthreadそのものではない |
 | ファイル側thread | `threads/<thread-name>/`内に置くtask資料の保存領域 | ユーザー向けCodex会話、Subagent、Codex project、taskの実行単位ではない。会話・worker・taskを自動作成するものではない |
 | task | 目的、対象、完了条件を持つ論理作業単位 | 明示トリガー後に採番し、初期登録だけでは発生しない |
@@ -39,8 +39,10 @@
 | ～を共有して／～を見せて | 実作業をせず、実行計画を共有する指示。文脈で判断する | 実作業の開始指示や実装完了の報告と決めつけない |
 | クルー | プロジェクト内で役割を分担するworkerの集合（Planner、Implementer、Tester、Security Operator、Reviewer、Documenter等） | 対象リポジトリの機能名や、単一のworkerだけを指さない |
 | Owner | 人間から直接指示・承認を受けるプロジェクト内の管理用チャット／役割 | Workflow Coordinatorや単一workerと同一視しない。OwnerとWorkflow Coordinator間の自動接続は行わない |
-| Subagent | 同一task内でworker役割を実行する実行単位 | 親チャット、ユーザー向け会話、ファイル側threadで代替しない。ID・役割・task・状態をRegistryで管理する |
-| worker実行単位 | 論理責務を担当する実行主体 | SubagentはCodex実行バックエンドにおける一実装であり、共通ルール上の唯一の実装ではない |
+| Subagent | Codex実行バックエンドにおけるworker実行単位の一実装 | 共通仕様の必須概念ではない。親チャット、ユーザー向け会話、ファイル側threadで代替しない。フェーズ・Attempt・task・状態をRegistryで管理する |
+| worker実行単位 | Planner、Implementer、Tester、Security Operator、Reviewer、Documenterのいずれか一つのフェーズを担当する、文脈を分離した実行主体 | SubagentはCodexでの一実装であり、共通ルール上の唯一の実装ではない。異なるフェーズで同じ実行単位IDを共有しない |
+| Attempt | 同一フェーズ内の試行 | 同一フェーズ内の再開や新しい実行単位への切替を記録する。再レビューは新しいReviewer実行単位のAttemptとする |
+| 作業スレッド | ユーザー向け実行会話、ファイル側thread、実行コンテキスト、project、Coordinator用スレッド等を含む作業境界の総称 | 自律サイクル、移行、復旧監査、接続失敗を理由に自動追加しない。新規作成はOwnerが対象と目的を明示した場合だけ |
 | Workflow Coordinator | 計画承認後からReviewer受入まで、handoff eventを照合し工程遷移・停止・Owner判断要求を担当する役割 | IM・要件定義には介入しない。Reviewer受入後はDocumenter開始のOwner承認を待つ。選択済み実行バックエンドの実装名と共通責務を同一視しない |
 | coord | Workflow Coordinator（Coordinator）を指す略称 | Owner、単一workerと同一視しない。計画承認後からReviewer受入までの自律工程だけを担当する |
 | grill | `grill-me`に由来する、人間へ一問ずつ直接質問して回答を確定するヒアリング方式 | IMではOwnerと人間が直接実施する。Coordinator・workerが質問を集約、代行、回答推定、回数最適化してはならない |
@@ -54,5 +56,5 @@
 ## TASK-033での正本参照
 
 - 用語・責務の正本は本ファイルとし、README・AGENTS・worker定義は定義を重複させず本ファイルを参照する。
-- 標準工程・例外workerの正本は`rules/automation-operation.md`、各workerの固有責務の正本は`worker-definitions/`とする。
-- ユーザー向け会話、ファイル側thread、Codex project、Subagentは別概念であり、相互の代替・自動作成・推測による接続を行わない。
+- 工程構成の既定値とフェーズ別実行単位の正本は`rules/automation-operation.md`、各workerの固有責務の正本は`worker-definitions/`とする。
+- ユーザー向け会話、ファイル側thread、実行コンテキスト、project、Coordinator用スレッド、worker実行単位は別概念であり、相互の代替・自動作成・推測による接続を行わない。

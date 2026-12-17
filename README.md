@@ -14,7 +14,7 @@
 - **入口判定**：すべての依頼はまず簡易モードで対象・安全性・影響範囲を判定します。低リスクで独立した変更は単一実行で完結し、条件に合えば標準タスクへ自動昇格します
 - **承認ゲート**：計画はOwnerが承認してから自律工程へ進みます。テスト成功だけでは、設計の採用や本番反映を自動承認しません
 - **停止条件**：正本・参照先・責任・証跡が不明な場合は、作業を開始せず停止します
-- **引き継ぎ**：正式な引き継ぎは会話履歴ではなく、対象スレッドの結果ファイルです
+- **引き継ぎ**：正式な引き継ぎは会話履歴ではなく、対象スレッドの結果ファイルです。Planner、Implementer、Tester、Security Operator、Reviewer、Documenterは各フェーズ別実行単位とし、同時稼働は1件までです
 
 ## 設計判断
 
@@ -82,7 +82,7 @@ Ownerがヘルスチェックを明示した場合、または作業中に実行
 
 実装媒体はリポジトリの実態と承認済みtask範囲で判定します。文書中心ではMarkdownを中心にし、コードを含む開発リポジトリでは承認済み範囲で既存コード・テスト・解析・ビルドを扱えます。混在リポジトリでは変更対象ごとに判断し、新規依存、外部操作、本番接続、破壊的操作、承認範囲外の変更は停止または個別承認対象です。
 
-既存クルーは`current-task.md`のWorker Registryを期待値として照合し、再利用可否を先に確認します。不足workerの追加は、候補・アーカイブ・個別状態を確認し、Ownerが明示指示した場合だけ行います。各workerは作業開始、計画作成完了、計画外変更、停止・再開、Owner判断発生、完了の各境界で、resultを根拠に親タスクへ報告します。報告済みは承認・受入・次工程接続とは別の状態です。
+既存クルーは`current-task.md`のWorker Registryを期待値として照合します。各フェーズは別実行単位とし、同一フェーズ内の再開だけをAttempt記録付きで許容します。自律サイクル、PC移行、バックエンド移行、復旧監査、接続失敗を理由に作業スレッド、ファイル側thread、実行コンテキスト、project、Coordinator用スレッド、ユーザー向け会話を自動追加しません。新規作成してよいのは、既存Coordinator配下のフェーズ別worker実行単位だけです。各workerは作業開始、計画作成完了、計画外変更、停止・再開、Owner判断発生、完了の各境界で、resultを根拠に親タスクへ報告します。報告済みは承認・受入・次工程接続とは別の状態です。
 
 ## 基本ワークフロー
 
@@ -104,9 +104,9 @@ Planner：現状調査・実装計画
   ↓ 人間が承認
 Implementer：実装・テスト追加
   ↓
-Tester：テスト・静的解析・ビルド ─┐
-                                     ├─ 両方完了
-Security Operator：秘密情報・安全性の確認 ─┘
+Tester：テスト・静的解析・ビルド
+  ↓
+Security Operator：秘密情報・安全性の確認
   ↓
 Reviewer：要件・設計・安全性を独立確認
   ↓
@@ -119,7 +119,7 @@ Documenter：判断・結果・教訓を記録
 
 共通rules、worker定義、テンプレート、README、workflow資料、移行手順を変更する場合は、変更前に直接対象・参照対象・記録対象・移行先導入対象を分類し、正本・参照先・更新責任・更新境界・旧表現・停止条件を確認します。変更後は同じ影響一覧を再確認し、影響なし・対象外の根拠、未確認・矛盾・変更漏れの停止理由を`changes.md`へ記録します。手順の正本は `rules/workflow-consistency-check.md` と `rules/workflow-integrity-check.md` です。
 
-動作確認は `rules/operation-check-report.md`、worker状態の確認は `rules/worker-health-check.md`、汎用改善の記録は `rules/development-improvement-record.md` に従います。プロジェクト固有のworker省略は共通文書へ追加しません。
+動作確認は `rules/operation-check-report.md`、worker状態の確認は `rules/worker-health-check.md`、汎用改善の記録は `rules/development-improvement-record.md` に従います。プロジェクト固有の工程構成は共通文書へ追加せず、ローカルルールで指定します。
 
 ローカルルールを利用する場合は、タスク開始、worker接続前、作業開始前、ルール参照時、Reviewer受入前、Documenter記録前、移行・復元時に `rules/local-rules.md` の判定を行います。欠落・競合・判定不能時の継続または停止条件も同ルールに従います。
 
@@ -161,7 +161,7 @@ Documenter：判断・結果・教訓を記録
 - `rules/local-rules.md` が配置され、`rules/local/` の正本、Git管理外の扱い、適用条件、責任者、証跡、欠落時の継続・停止条件を確認できる
 - `rules/history-initialization.md`に従って、ローカルの`history/`とサマリー・詳細・統合判定用8項目の`history/index.md`を初期化できる
 - `current-task.md`、`task-progress.md`、worker結果ファイル、汎用改善記録、タスク固有ログの記録先が確認できる
-- Planner、Implementer、Reviewer、Documenterの責務と、Documenterを省略する場合の記録責任者・記録先が確認できる
+- Planner、Implementer、Tester、Security Operator、Reviewer、Documenterの責務、各フェーズ別実行単位への対応付け、Documenterを省略する場合の記録責任者・記録先が確認できる
 - Reviewer受入、Reviewer受入結果に対するOwnerのDocumenter開始承認、Documenter記録、Owner完了判断を完了境界とし、実運用後の効果確認、継続評価、再評価、新TASK起票、停止条件を分離して確認できる
 - 特定の過去task、project/thread、Worker Registry、F-ID、IMP-ID、draftsなしで初回サイクルを開始できる
 - 共通資料の正本・参照先・更新責任・更新境界、旧表現の扱い、影響確認と変更後再確認の手順を確認できる
@@ -221,7 +221,7 @@ Documenter：判断・結果・教訓を記録
 │       └── result/
 ```
 
-`threads/<thread-name>/` は、選択済み実行バックエンドの実行境界と1対1で対応するタスク単位の作業領域です。スレッド名は用途に応じて自由に決定し、新しいスレッドは同じ構成で追加します。`rules/` 配下のMarkdownファイルは共通ルールとして扱い、適用範囲や優先順位は `rules/README.md`、スレッドの分離方法は `rules/thread-operation.md` を参照してください。
+`threads/<thread-name>/` は、選択済み実行バックエンドの実行境界と1対1で対応するタスク単位の作業領域です。スレッド名は用途に応じて自由に決定し、新しいスレッドは、Ownerが対象と目的を明示して作成を指示した場合だけ、同じ構成で追加します。`rules/` 配下のMarkdownファイルは共通ルールとして扱い、適用範囲や優先順位は `rules/README.md`、スレッドの分離方法は `rules/thread-operation.md` を参照してください。
 
 ## 役割
 

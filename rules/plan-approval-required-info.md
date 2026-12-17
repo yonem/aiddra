@@ -111,7 +111,7 @@ task-idの採番根拠は、実際に作成・確定された論理タスク台�
 | 資料 | 利用者 | 目的 | 記載方針 |
 | --- | --- | --- | --- |
 | `docs/plan-proposal.md` | 人間、Owner | 計画承認の判断 | 可読性重視。固定テンプレート、目的、修正要約、処理単位別詳細、完了判定、リスク、移行、承認対象を記載 |
-| `result/plan.md` | Planner、Implementer、Reviewer、Documenter | Agent間の連絡・引き継ぎ | 機械的な識別情報、状態、照合値、入力・出力、未確認事項、接続条件を記載してよい |
+| `result/plan.md` | Planner、Implementer、Tester、Security Operator、Reviewer、Documenter | Agent間の連絡・引き継ぎ | 機械的な識別情報、状態、照合値、入力・出力、未確認事項、接続条件を記載してよい |
 
 `docs/plan-proposal.md`は`result/plan.md`の単純な全文複製にせず、人間の承認判断に必要な関連情報を集約する。`result/plan.md`だけが存在する、`docs/plan-proposal.md`が欠落する、または両資料の重要項目が不一致の場合は、計画承認を要求せず停止する。
 

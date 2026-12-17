@@ -38,7 +38,9 @@
 - 前回health-checkと現在worker一覧の差分確認は `rules/worker-connection-diff.md`を参照し、比較可能な2回目以降だけ専用resultへ記録する
 - 履歴概要は `history/index.md`、詳細は各履歴の`manifest.md`、`docs/`、`result/`を参照する
 - 改善事項の発見から効果確認、再評価、記録更新、移行先有効化までの共通サイクルは `rules/development-improvement-record.md` を正本とする
-- 自動化操作、受入要求の自動起動、外部接続・worker作成の安全ゲート、監査証跡、停止・再開条件は `rules/automation-operation.md` を正本とする
+- 自動化操作、受入要求の自動起動、外部接続・worker作成の安全ゲート、監査証跡、停止・再開条件は `rules/automation-operation.md` を正本とする。各フェーズ別実行単位と工程構成の既定値も同ルールを正本とする
+- 作業スレッド、ファイル側thread、実行コンテキスト、project、Coordinator用スレッド、ユーザー向け会話の自動追加禁止と移行境界は `rules/thread-operation.md` を正本とする
+- 実行単位のバックエンド中立な能力契約は `rules/execution-portability.md` を正本とする
 - 実行環境の移植性、実行バックエンドの能力、handoff event、イベント駆動の工程遷移、復旧監査の境界は `rules/execution-portability.md` を正本とする
 - handoff event台帳の必須項目、状態遷移、claim、処理確定点は `rules/handoff-event-contract.md` を正本とする
 - 選択した実行バックエンド固有の能力対応、復旧監査起動機構、固有証跡の境界は、対応するバックエンド規約を正本とする。Codex選択時の規約は `rules/codex-execution-backend.md` を参照する

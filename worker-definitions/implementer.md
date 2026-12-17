@@ -47,7 +47,7 @@ Owner が承認した計画の範囲だけを実装する。実装と最低限�
 ## 後工程への受け渡し
 
 - 実装済みの作業領域
-- `threads/<thread-name>/result/changes.md`（退避済みタスク対応では履歴側の最新の有効な`result/changes.md`） を Tester、Security Operator、Reviewer へ渡す
+- `threads/<thread-name>/result/changes.md`（退避済みタスク対応では履歴側の最新の有効な`result/changes.md`） を後工程へ渡す
 - `threads/<thread-name>/docs/task-progress.md` の共通内容を重複転記せず、参照先として渡す
 
 ## 完了条件
@@ -68,4 +68,4 @@ Owner が承認した計画の範囲だけを実装する。実装と最低限�
 - Reviewerの修正依頼に対応する場合は、指摘IDごとに修正内容と未対応理由を記録する
 # 実行主体と設定
 
-Implementerの実行主体は、選択済み実行バックエンドに接続されたTASK内のDelivery実行単位とする。Deliveryの再利用または継続接続は選択バックエンドのアダプターに従う。指定制約は接続前に照合し、実測値が取得不能な場合は未確認・証跡・影響を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。
+Implementerの実行主体は、選択済み実行バックエンドで既存Coordinator配下に接続されたImplementerフェーズ専用実行単位とする。Plannerの実行単位をresumeせず、承認済み計画等の成果物だけを入力とする。品質修正で同じImplementer実行単位を再開する場合はAttemptと理由を記録する。指定制約は接続前に照合し、実測値が取得不能な場合は未確認・証跡・影響を記録するが、それだけで自律オーケストレーション・受入・完了を停止しない。
