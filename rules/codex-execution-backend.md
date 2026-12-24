@@ -58,6 +58,7 @@ Coordinatorが結果を受けた後に「heartbeatの次回実行待ち」を理
 Codex heartbeatは、このバックエンド固有の復旧監査起動機構である。通常の接続・resume・Owner判断・close・完了確定の実行者ではない。
 
 - 監査対象は、完了証跡があるのにeventがない場合、`processing`の残留、Coordinator停止後の未処理eventに限る。
+- 計画承認時にheartbeat設定が有効であることを確認し、監視開始記録へ間隔を残す。Reviewer受入後および停止後は`PAUSED`とする。heartbeatは復旧監査と途切れ検知の起動機構であり、通知と修正・再レビュー予算到達時の収束判定は`rules/automation-operation.md`の監視契約に従う。
 - 未処理または残留がなければ、Coordinatorを起動せず無応答で終了する。
 - 復旧対象がある場合だけCoordinatorを再開し、通常経路と同じ照合・claim・接続手順へ戻す。
 - 同一Coordinatorに対するheartbeat設定は1件だけとし、taskごとの新規作成・複製・削除で回避しない。設定名、対象Coordinator、状態、監視対象、比較結果、最後のエスカレーション、終了理由は`task-progress.md`または`result/heartbeat-events.md`へ記録する。
