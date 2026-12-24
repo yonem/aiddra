@@ -20,6 +20,7 @@
 - 調査・計画における一次情報の確認、出典記録、取得不能・不一致時の扱いは `rules/worker-evidence.md` と `worker-definitions/planner.md` を参照する
 - Plannerへ指示する前の要件定義提案フォーマットと接続ゲートは `rules/requirement-definition-format.md` を参照する
 - imの入口テンプレート、必須10観点、質問ごとの更新記録、Planner接続前チェックは `rules/im-template.md` を参照する
+- 検証プロファイル、検証選定、再検証と証跡再利用、記録工程の分離は `rules/verification-scope.md` を参照する
 - 全依頼の軽量入口判定、簡易対応、標準タスクへの自動昇格、軽量状態応答は `rules/quick-operation.md` を参照する
 - 複数の簡易対応候補を記録する備忘録の形式と削除境界は `rules/quick-im-template.md` を参照する
 - im開始時の`owner-judge.md`作成、OJ回答直後の正本同期、欠落時停止は `rules/task-initialization-and-requirement-gate.md` を参照する
